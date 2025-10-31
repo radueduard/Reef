@@ -1,0 +1,76 @@
+//
+// Created by radue on 10/20/2024.
+//
+
+#include "pool.h"
+
+namespace Coral::Memory::Descriptor {
+    Pool::Builder & Pool::Builder::AddPoolSize(const vk::DescriptorType type, const uint32_t count) {
+        const auto poolSize = vk::DescriptorPoolSize()
+            .setType(type)
+            .setDescriptorCount(count);
+        m_poolSizes.emplace_back(poolSize);
+        return *this;
+    }
+
+    Pool::Builder & Pool::Builder::PoolFlags(const vk::DescriptorPoolCreateFlags flags) {
+        m_flags = flags;
+        return *this;
+    }
+
+    Pool::Builder & Pool::Builder::MaxSets(const uint32_t count) {
+        m_maxSets = count;
+        return *this;
+    }
+
+    std::unique_ptr<Pool> Pool::Builder::Build() const {
+        return std::make_unique<Pool>(*this);
+    }
+
+    Pool::Pool(const Builder &builder) :
+        m_poolSizes(builder.m_poolSizes),
+        m_flags(builder.m_flags),
+        m_maxSets(builder.m_maxSets)
+    {
+        const auto poolCreateInfo = vk::DescriptorPoolCreateInfo()
+            .setPoolSizes(m_poolSizes)
+            .setMaxSets(m_maxSets)
+            .setFlags(m_flags);
+
+        m_handle = Context::Device()->createDescriptorPool(poolCreateInfo);
+    }
+
+    Pool::~Pool() {
+        Context::Device()->destroyDescriptorPool(m_handle);
+    }
+
+    vk::DescriptorSet Pool::Allocate(const SetLayout &layout) const {
+        const auto layoutHandle = *layout;
+        const auto allocateInfo = vk::DescriptorSetAllocateInfo()
+            .setDescriptorPool(m_handle)
+            .setSetLayouts({layoutHandle});
+        return Context::Device()->allocateDescriptorSets(allocateInfo).front();
+    }
+
+    std::vector<vk::DescriptorSet> Pool::Allocate(const std::vector<SetLayout> &layouts) const {
+        auto layoutHandles = std::vector<vk::DescriptorSetLayout>();
+        for (const auto &layout: layouts) {
+            layoutHandles.emplace_back(*layout);
+        }
+
+        const auto allocateInfo = vk::DescriptorSetAllocateInfo()
+            .setDescriptorPool(m_handle)
+            .setSetLayouts(layoutHandles);
+
+        return Context::Device()->allocateDescriptorSets(allocateInfo);
+    }
+
+    void Pool::Free(const vk::DescriptorSet &descriptorSet) const {
+        Context::Device()->freeDescriptorSets(m_handle, descriptorSet);
+    }
+
+    void Pool::Free(const std::vector<vk::DescriptorSet> &descriptorSets) const {
+        Context::Device()->freeDescriptorSets(m_handle, descriptorSets);
+    }
+
+}
