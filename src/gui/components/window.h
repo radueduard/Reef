@@ -58,8 +58,6 @@ namespace Coral::Reef {
 
 			bool shouldReset = false;
 			for (const auto& child : m_children) {
-				if (child == nullptr)
-					continue;
 				shouldReset |= child->Render();
 			}
 

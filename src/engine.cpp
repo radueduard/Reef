@@ -11,9 +11,9 @@
 
 #include "engine.h"
 
-// #include "gui/container.h"
-// #include "gui/layer.h"
-// #include "gui/components/text.h"
+#include "gui/container.h"
+#include "gui/layer.h"
+#include "gui/components/text.h"
 
 namespace Coral {
     Engine::Engine() {
@@ -65,82 +65,73 @@ namespace Coral {
     }
 
 
-    // struct Test final : Reef::Layer
-    // {
-    //     explicit Test(String name) : m_name(std::move(name)) {}
-    //
-    //     void OnGUIAttach() override
-    //     {
-    //         AddWindow(
-    //             m_name,
-    //             Reef::Style {
-    //                 .padding = {15.f, 15.f },
-    //                 // .cornerRadius = 15.f,
-    //                 .backgroundColor = Colors::red,
-    //             },
-    //             std::initializer_list {
-    //                 new Reef::Element(
-    //                 {
-    //                         .padding = { 10.f, 10.f },
-    //                         .cornerRadius = 10.f,
-    //                         .backgroundColor = Colors::amber[600],
-    //                         .direction = Reef::Axis::Vertical,
-    //                     }, {
-    //                         new Reef::Element(
-    //                         {
-    //                                 .padding = { 0.f, 0.f },
-    //                                 .cornerRadius = 5.f,
-    //                                 .backgroundColor = Colors::lightGreen[600],
-    //                             }, {
-    //                                 new Reef::Text("Hello World", {
-    //                                     .color = Colors::white,
-    //                                     .fontSize = 20.f,
-    //                                     .verticalAlignment = Reef::Text::VerticalAlignment::Middle,
-    //                                     .horizontalAlignment = Reef::Text::HorizontalAlignment::Center
-    //                                 }),
-    //                             }, true
-    //                         ),
-    //                         new Reef::Element(
-    //                         {
-    //                                 .padding = { 0.f, 0.f },
-    //                                 .cornerRadius = 5.f,
-    //                                 .backgroundColor = Colors::lightGreen[600],
-    //                             }, {
-    //                                 new Reef::Text("Hello World", {
-    //                                     .color = Colors::white,
-    //                                     .fontSize = 20.f,
-    //                                     .verticalAlignment = Reef::Text::VerticalAlignment::Middle,
-    //                                     .horizontalAlignment = Reef::Text::HorizontalAlignment::Center
-    //                                 }),
-    //                             }, true
-    //                         ),
-    //                         new Reef::Element(
-    //                         {
-    //                                 .padding = { 0.f, 0.f },
-    //                                 .cornerRadius = 5.f,
-    //                                 .backgroundColor = Colors::lightGreen[600],
-    //                             }, {
-    //                                 new Reef::Text("Hello World", {
-    //                                     .color = Colors::white,
-    //                                     .fontSize = 20.f,
-    //                                     .verticalAlignment = Reef::Text::VerticalAlignment::Middle,
-    //                                     .horizontalAlignment = Reef::Text::HorizontalAlignment::Center
-    //                                 }),
-    //                             }, true
-    //                         )
-    //                     }
-    //                 ),
-    //             }
-    //         );
-    //     }
-    // private:
-    //     String m_name;
-    // };
+    struct Test final : Reef::Layer {
+        explicit Test(String name) : m_name(std::move(name)) {}
+
+        void OnGUIAttach() override
+        {
+            auto elements = std::initializer_list<Reef::Element*> {
+                new Reef::Text("Hello World", Reef::Text::Style()
+                    .setColor(Colors::white)
+                    .setFontSize(20.f)
+                    .setVerticalAlignment(Reef::Text::VerticalAlignment::Middle)
+                    .setHorizontalAlignment(Reef::Text::HorizontalAlignment::Center)),
+                new Reef::Element(
+                    {
+                        .padding = { 0.f, 0.f },
+                        .cornerRadius = 5.f,
+                        .backgroundColor = Colors::lightGreen[600],
+                    }
+                ),
+                new Reef::Element(
+                    {
+                        .padding = { 0.f, 0.f },
+                        .cornerRadius = 5.f,
+                        .backgroundColor = Colors::lightGreen[600],
+                    }
+                )
+            };
+
+            AddWindow(
+                m_name,
+                Reef::Style {
+                    .padding = {15.f, 15.f },
+                    // .cornerRadius = 15.f,
+                    .backgroundColor = Colors::red,
+                },
+                std::initializer_list {
+                    new Reef::Element({
+                            .padding = { 10.f, 10.f },
+                            .cornerRadius = 10.f,
+                            .backgroundColor = Colors::amber[600],
+                            .direction = Reef::Axis::Vertical,
+                        },{
+                            new Reef::Element(
+                                {
+                                        .padding = { 0.f, 0.f },
+                                        .cornerRadius = 5.f,
+                                        .backgroundColor = Colors::lightGreen[600],
+                                }, elements
+                            ),
+                            // (new Reef::DynamicText<std::function<float()>, std::function<float()>>("Current FPS: {:f}\nCurrent delta time: {:f}", Core::Window::Get().CurrentFPS, Core::Window::Get().DeltaTime))
+                            //     ->setTextStyle(Reef::Text::Style()
+                            //         .setColor(Colors::white)
+                            //         .setFontSize(16.f)
+                            //         .setVerticalAlignment(Reef::Text::VerticalAlignment::Middle)
+                            //         .setHorizontalAlignment(Reef::Text::HorizontalAlignment::Center)),
+                        }
+                    ),
+                }
+            );
+        }
+    private:
+        String m_name;
+    };
 
     void Engine::Run() const {
         Input::Setup();
 
-        // Reef::Container<Test> testLayer("Test Layer");
+        Reef::Container<Test> testLayer("Test Layer");
 
         while (!m_window->ShouldClose()) {
         	m_window->PollEvents();

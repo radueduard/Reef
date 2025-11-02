@@ -1,15 +1,7 @@
 cmake_minimum_required(VERSION 3.28)
 project(Reef)
 
-#find_package(vulkan REQUIRED)
-
-#set(VULKAN_SDK "$ENV{VULKAN_SDK}")
-#if(NOT VULKAN_SDK)
-#    message(FATAL_ERROR "VULKAN_SDK environment variable not set.")
-#endif()
-#set(CMAKE_PREFIX_PATH "${VULKAN_SDK}/lib/cmake" ${CMAKE_PREFIX_PATH})
-
-find_package(Vulkan REQUIRED)
+find_package(Vulkan 1.4 COMPONENTS glslc SPIRV-Tools REQUIRED)
 find_package(glfw3 3.3 REQUIRED)
 
 add_subdirectory(external/imgui)
@@ -29,4 +21,5 @@ target_include_directories(Reef PRIVATE external/ImNodeFlow/include)
 target_link_libraries(Reef PRIVATE imgui)
 target_link_libraries(Reef PRIVATE ImNodeFlow)
 target_link_libraries(Reef PRIVATE Vulkan::Vulkan)
+target_link_libraries(Reef PRIVATE Vulkan::SPIRV-Tools)
 target_link_libraries(Reef PRIVATE glfw)

@@ -10,9 +10,10 @@
 #include "element.h"
 #include "imgui.h"
 #include "gui/manager.h"
+#include <color/color.h>
 
 namespace Coral::Reef {
-	class Text final : public Element {
+	class Text : public Element {
 	public:
 		enum class Overflow {
 			Clip,
@@ -35,18 +36,42 @@ namespace Coral::Reef {
 		};
 
 		struct Style {
+			friend class Text;
+
+			Style()
+				: color(Colors::white),
+				  fontSize(13.f),
+				  fontStyle(FontType::Regular),
+				  fontFamily("Roboto"),
+				  overflow(Overflow::Clip),
+				  maxLines(1),
+				  direction(Axis::Horizontal),
+				  verticalAlignment(VerticalAlignment::Top),
+				  horizontalAlignment(HorizontalAlignment::Left) {}
+
+			Text::Style& setColor(const Color& color) { this->color = color; return *this; }
+			Text::Style& setFontSize(const f32 fontSize) { this->fontSize = fontSize; return *this; }
+			Text::Style& setFontStyle(const FontType fontStyle) { this->fontStyle = fontStyle; return *this; }
+			Text::Style& setFontFamily(const String& fontFamily) { this->fontFamily = fontFamily; return *this; }
+			Text::Style& setOverflow(const Overflow overflow) { this->overflow = overflow; return *this; }
+			Text::Style& setMaxLines(const u32 maxLines) { this->maxLines = maxLines; return *this; }
+			Text::Style& setDirection(const Axis direction) { this->direction = direction; return *this; }
+			Text::Style& setVerticalAlignment(const VerticalAlignment verticalAlignment) { this->verticalAlignment = verticalAlignment; return *this; }
+			Text::Style& setHorizontalAlignment(const HorizontalAlignment horizontalAlignment) { this->horizontalAlignment = horizontalAlignment; return *this; }
+
+		private:
 			Color color = Colors::white;
-			f32 fontSize = 13.f;
-			FontType fontStyle = FontType::Regular;
-			String fontFamily = "Roboto";
-			Overflow overflow = Overflow::Clip;
-			u32 maxLines = 1;
-			Axis direction = Axis::Horizontal;
-			VerticalAlignment verticalAlignment = VerticalAlignment::Top;
-			HorizontalAlignment horizontalAlignment = HorizontalAlignment::Left;
+			f32 fontSize;
+			FontType fontStyle;
+			String fontFamily;
+			Overflow overflow;
+			u32 maxLines;
+			Axis direction;
+			VerticalAlignment verticalAlignment;
+			HorizontalAlignment horizontalAlignment;
 		};
 
-		explicit Text(String text, const Text::Style& textStyle = {}, const Reef::Style& elementStyle = {
+		explicit Text(String text, Text::Style textStyle = {}, const Reef::Style& elementStyle = {
 			.backgroundColor = Colors::transparent,
 		}) : Element(elementStyle, {}), m_text(std::move(text)), m_textStyle(std::move(textStyle)) {}
 
@@ -94,7 +119,8 @@ namespace Coral::Reef {
 			m_minSize = m_textSize;
 			return true;
 		}
-	private:
+	protected:
+		[[nodiscard]]
 		Math::Vector2<f32> CalcSize() const {
 			const auto* font = Context::GUIManager().GetFont(m_textStyle.fontStyle, m_textStyle.fontSize);
 			const auto size = font->CalcTextSizeA(
@@ -109,5 +135,42 @@ namespace Coral::Reef {
 		String m_text;
 		Text::Style m_textStyle;
 		Math::Vector2f m_textSize;
+	};
+
+	template<typename... Args>
+	class DynamicText final : public Text {
+	public:
+		explicit DynamicText(String format, Args... args)
+			: Text(""), m_format(std::move(format)), m_args(std::make_tuple(std::move(args)...))
+		{
+			m_text = std::apply(
+			 [&](const auto&... args) {
+			  return std::vformat(m_format, std::make_format_args(args()...));
+			 },
+			 m_args);
+		}
+
+		DynamicText* setTextStyle(const Text::Style& style) {
+			m_textStyle = style;
+			return this;
+		}
+
+		DynamicText* setBoxStyle(const Reef::Style& style) {
+			m_style = style;
+			return *this;
+		}
+
+		bool RecreateRequired() override {
+			m_text = std::apply(
+			 [&](const auto&... args) {
+			  return std::vformat(m_format, std::make_format_args(args()...));
+			 },
+			 m_args);
+			return Text::RecreateRequired();
+		}
+
+	private:
+		String m_format;
+		std::tuple<Args...> m_args;
 	};
 }

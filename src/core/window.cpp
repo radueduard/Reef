@@ -82,6 +82,11 @@ namespace Coral::Core {
         glfwSetMouseButtonCallback(m_window, Input::Callbacks::mouseButtonCallback);
         glfwSetScrollCallback(m_window, Input::Callbacks::scrollCallback);
         glfwSetFramebufferSizeCallback(m_window, FramebufferResize);
+
+        auto extent = Math::Vector2i {};
+        glfwGetWindowSize(m_window, &extent.width, &extent.height);
+        std::cout << "Initial window size: " << extent.width << "x" << extent.height << std::endl;
+        m_info.extent = { static_cast<u32>(extent.width), static_cast<u32>(extent.height) };
     }
 
     Window::~Window() {
@@ -89,7 +94,7 @@ namespace Coral::Core {
         glfwTerminate();
     }
 
-    std::vector <const char*> Window::GetRequiredExtensions() const {
+    std::vector <const char*> Window::GetRequiredExtensions() {
         uint32_t glfwExtensionCount = 0;
         const auto glfwExtensions = glfwGetRequiredInstanceExtensions(&glfwExtensionCount);
         std::vector extensions(glfwExtensions, glfwExtensions + glfwExtensionCount);

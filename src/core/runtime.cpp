@@ -12,15 +12,62 @@
 
 #include "extensions/debugUtils.h"
 
+#include <iostream>
+#include <string>
+
 static VKAPI_ATTR VkBool32 VKAPI_CALL debugCallback(
     VkDebugUtilsMessageSeverityFlagBitsEXT messageSeverity,
     VkDebugUtilsMessageTypeFlagsEXT messageType,
     const VkDebugUtilsMessengerCallbackDataEXT* pCallbackData,
     void* pUserData) {
 
-    std::cerr << "validation layer: " << pCallbackData->pMessage << std::endl;
+    // Choose color: performance overrides severity (blue), then error (red), warning (yellow), info/verbose (white)
+    const char* color = "\x1b[37m"; // white default
+    if (messageType & VK_DEBUG_UTILS_MESSAGE_TYPE_PERFORMANCE_BIT_EXT) {
+        color = "\x1b[34m"; // blue
+    } else if (messageSeverity & VK_DEBUG_UTILS_MESSAGE_SEVERITY_ERROR_BIT_EXT) {
+        color = "\x1b[31m"; // red
+    } else if (messageSeverity & VK_DEBUG_UTILS_MESSAGE_SEVERITY_WARNING_BIT_EXT) {
+        color = "\x1b[33m"; // yellow
+    } else {
+        color = "\x1b[37m"; // white for info/verbose
+    }
 
-    return VK_FALSE;
+    // Build severity label
+    std::string severityLabel;
+    if (messageSeverity & VK_DEBUG_UTILS_MESSAGE_SEVERITY_ERROR_BIT_EXT) {
+        severityLabel = "ERROR";
+    } else if (messageSeverity & VK_DEBUG_UTILS_MESSAGE_SEVERITY_WARNING_BIT_EXT) {
+        severityLabel = "WARNING";
+    } else if (messageSeverity & VK_DEBUG_UTILS_MESSAGE_SEVERITY_INFO_BIT_EXT) {
+        severityLabel = "INFO";
+    } else {
+        severityLabel = "VERBOSE";
+    }
+
+    // Build type label(s)
+    std::string typeLabel;
+    bool first = true;
+    if (messageType & VK_DEBUG_UTILS_MESSAGE_TYPE_GENERAL_BIT_EXT) {
+        typeLabel += "GENERAL"; first = false;
+    }
+    if (messageType & VK_DEBUG_UTILS_MESSAGE_TYPE_VALIDATION_BIT_EXT) {
+        if (!first) typeLabel += "|"; typeLabel += "VALIDATION"; first = false;
+    }
+    if (messageType & VK_DEBUG_UTILS_MESSAGE_TYPE_PERFORMANCE_BIT_EXT) {
+        if (!first) typeLabel += "|"; typeLabel += "PERFORMANCE"; first = false;
+    }
+#ifdef VK_DEBUG_UTILS_MESSAGE_TYPE_DEVICE_ADDRESS_BINDING_BIT_EXT
+    if (messageType & VK_DEBUG_UTILS_MESSAGE_TYPE_DEVICE_ADDRESS_BINDING_BIT_EXT) {
+        if (!first) typeLabel += "|"; typeLabel += "DEVICE_ADDRESS_BINDING";
+    }
+#endif
+
+    // Print colored message and reset color
+    std::cerr << color << "[" << severityLabel << "][" << typeLabel << "] " << pCallbackData->pMessage << "\x1b[0m" << std::endl;
+
+    // Return VK_FALSE so Vulkan does not abort the call that triggered the callback
+    return messageSeverity & VK_DEBUG_UTILS_MESSAGE_SEVERITY_ERROR_BIT_EXT ? VK_TRUE : VK_FALSE;
 }
 
 namespace Coral::Core {

@@ -23,11 +23,5 @@
   }, {
     "name" : "glm",
     "version>=" : "1.0.1#3"
-  }, {
-    "name" : "vulkan",
-    "version>=" : "2023-12-17"
-  }, {
-    "name" : "spirv-cross",
-    "version>=" : "1.4.309.0"
   } ]
 }

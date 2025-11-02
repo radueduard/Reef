@@ -46,7 +46,7 @@ namespace Coral::Core {
 
         [[nodiscard]] GLFWwindow* operator*() const { return m_window; }
         [[nodiscard]] Math::Vector2<f32> Extent() const { return m_info.extent; }
-        [[nodiscard]] std::vector<const char*> GetRequiredExtensions() const;
+        [[nodiscard]] static std::vector<const char*> GetRequiredExtensions() ;
         [[nodiscard]] vk::SurfaceKHR CreateSurface(const vk::Instance&) const;
 
         [[nodiscard]] bool IsPaused() const { return m_paused; }
@@ -58,6 +58,7 @@ namespace Coral::Core {
         [[nodiscard]] float TimeElapsed() const { return static_cast<float>(glfwGetTime()); }
         [[nodiscard]] float DeltaTime() const { return static_cast<float>(m_deltaTime); }
     	[[nodiscard]] float FixedDeltaTime() const { return static_cast<float>(std::max(m_fixedDeltaTime, m_deltaTime)); }
+    	[[nodiscard]] float CurrentFPS() const { return m_deltaTime > 0.0 ? static_cast<float>(1.0 / m_deltaTime) : 0.0f; }
 
         void SetTitle(const std::string &title) {
             m_info.title = title;
