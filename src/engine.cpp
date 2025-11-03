@@ -65,6 +65,16 @@ namespace Coral {
     }
 
 
+    static float GetFPS()
+    {
+        return Core::Window::Get().CurrentFPS();
+    }
+
+    static float GetDeltaTime()
+    {
+        return Core::Window::Get().DeltaTime();
+    }
+
     struct Test final : Reef::Layer {
         explicit Test(String name) : m_name(std::move(name)) {}
 
@@ -99,28 +109,14 @@ namespace Coral {
                     // .cornerRadius = 15.f,
                     .backgroundColor = Colors::red,
                 },
-                std::initializer_list {
-                    new Reef::Element({
-                            .padding = { 10.f, 10.f },
-                            .cornerRadius = 10.f,
-                            .backgroundColor = Colors::amber[600],
-                            .direction = Reef::Axis::Vertical,
-                        },{
-                            new Reef::Element(
-                                {
-                                        .padding = { 0.f, 0.f },
-                                        .cornerRadius = 5.f,
-                                        .backgroundColor = Colors::lightGreen[600],
-                                }, elements
-                            ),
-                            // (new Reef::DynamicText<std::function<float()>, std::function<float()>>("Current FPS: {:f}\nCurrent delta time: {:f}", Core::Window::Get().CurrentFPS, Core::Window::Get().DeltaTime))
-                            //     ->setTextStyle(Reef::Text::Style()
-                            //         .setColor(Colors::white)
-                            //         .setFontSize(16.f)
-                            //         .setVerticalAlignment(Reef::Text::VerticalAlignment::Middle)
-                            //         .setHorizontalAlignment(Reef::Text::HorizontalAlignment::Center)),
-                        }
-                    ),
+                std::initializer_list<Reef::Element*> {
+                    (new Reef::DynamicText<float, float>("Current FPS: {:f}\nCurrent delta time: {:f}", GetFPS, GetDeltaTime))
+                        ->setTextStyle(Reef::Text::Style()
+                            .setColor(Colors::white)
+                            .setFontSize(16.f)
+                            .setVerticalAlignment(Reef::Text::VerticalAlignment::Middle)
+                            .setHorizontalAlignment(Reef::Text::HorizontalAlignment::Center)),
+
                 }
             );
         }

@@ -170,7 +170,6 @@ namespace Coral::Reef {
 
     void Element::ComputeLayout()
     {
-        RecreateRequired();
         ComputeFitSizeOnAxis(Axis::Horizontal);
         ComputeFitSizeOnAxis(Axis::Vertical);
         ComputeGrowSizeOnAxis(Axis::Horizontal);

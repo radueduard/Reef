@@ -44,11 +44,14 @@ namespace Coral::Reef {
             if (m_baseSize != size) {
                 m_baseSize = size;
                 m_position = position;
-                ComputeLayout();
+
+            	ComputeLayout();
 
                 if (m_onResize) {
                     m_onResize(size);
                 }
+            } else if (RecreateRequired()) {
+				ComputeLayout();
             } else if (m_position != position) {
                 SetPosition(position);
             }

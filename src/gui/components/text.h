@@ -126,7 +126,7 @@ namespace Coral::Reef {
 			const auto size = font->CalcTextSizeA(
 				m_textStyle.fontSize,
 				FLT_MAX,
-				m_currentSize.width - 1.5f,
+				m_currentSize.width,
 				m_text.c_str(),
 				nullptr);
 			return { size.x, size.y };
@@ -137,17 +137,21 @@ namespace Coral::Reef {
 		Math::Vector2f m_textSize;
 	};
 
-	template<typename... Args>
+	template<typename... T>
 	class DynamicText final : public Text {
 	public:
-		explicit DynamicText(String format, Args... args)
-			: Text(""), m_format(std::move(format)), m_args(std::make_tuple(std::move(args)...))
+		explicit DynamicText(String format, std::function<T()>... funcs)
+			: Text(""), m_format(std::move(format)), m_args(std::make_tuple(std::move(funcs)...))
 		{
+			m_evaluatedArgs = std::apply([&](const std::function<T()>&... fs) {
+				return std::make_tuple(fs()...);
+			}, m_args);
+
 			m_text = std::apply(
-			 [&](const auto&... args) {
-			  return std::vformat(m_format, std::make_format_args(args()...));
-			 },
-			 m_args);
+				[&](const T&... evaluatedArgs) {
+					return std::vformat(m_format, std::make_format_args(evaluatedArgs...));
+				}, m_evaluatedArgs);
+
 		}
 
 		DynamicText* setTextStyle(const Text::Style& style) {
@@ -161,16 +165,26 @@ namespace Coral::Reef {
 		}
 
 		bool RecreateRequired() override {
+			auto args = std::apply([&](const std::function<T()>&... fs) {
+				return std::make_tuple(fs()...);
+			}, m_args);
+
+			if (args == m_evaluatedArgs) {
+				return false;
+			}
+
 			m_text = std::apply(
-			 [&](const auto&... args) {
-			  return std::vformat(m_format, std::make_format_args(args()...));
-			 },
-			 m_args);
+				[&](const T&... evaluatedArgs) {
+					return std::vformat(m_format, std::make_format_args(evaluatedArgs...));
+				},
+				args);
+
 			return Text::RecreateRequired();
 		}
 
 	private:
 		String m_format;
-		std::tuple<Args...> m_args;
+		std::tuple<std::function<T()>...> m_args;
+		std::tuple<T...> m_evaluatedArgs;
 	};
 }
